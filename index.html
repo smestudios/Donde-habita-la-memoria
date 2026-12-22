@@ -85,6 +85,7 @@
     .room-hero-content{width:min(1180px,100%);margin:auto;padding:65px 24px 40px;position:relative}
     .room-hero h1{font-size:clamp(4rem,9vw,7.5rem);line-height:.8;font-weight:500;margin:14px 0 12px}
     .room-hero .eyebrow{color:var(--gold2)}
+    .pending-room-image{display:inline-block;margin:12px 0 0;padding:8px 11px;background:rgba(15,15,13,.56);border:1px solid rgba(223,193,140,.5);color:#f0dfc3;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
     .room-hero p{max-width:570px;color:#e3d8c5;line-height:1.6;margin:0}
     .room-layout{width:min(1180px,100%);margin:auto;padding:55px 24px 80px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:28px;align-items:start}
     .story-panel,.media-panel{background:#f1e8d8;color:var(--ink);padding:clamp(22px,4vw,42px);box-shadow:0 14px 42px rgba(0,0,0,.18)}
@@ -134,7 +135,7 @@
       <article class="opening-card">
         <div class="opening-content">
           <p class="eyebrow opening-kicker" id="opening-kicker">Un archivo para volver a sentir</p>
-          <h1 class="serif" id="opening-title">CÁPSULA</h1>
+          <h1 class="serif" id="opening-title">CAPSULA</h1>
           <div class="opening-rule"></div>
           <div id="opening-copy" class="doc-copy"><p class="loading">Abriendo la cápsula de memoria…</p></div>
           <div class="opening-foot">
@@ -191,6 +192,7 @@
           <p class="eyebrow" id="room-kicker">Espacio 01</p>
           <h1 class="serif" id="room-title">Habitación</h1>
           <p id="room-description"></p>
+          <p id="room-image-note" class="pending-room-image hidden">Imagen de fondo pendiente de incorporar</p>
         </div>
       </div>
       <div class="room-layout">
@@ -326,7 +328,7 @@
       function beginIntro(){
         currentStep = 1;
         $("opening-kicker").textContent = "La casa te da la bienvenida";
-        $("opening-title").textContent = "Antes de entrar";
+        $("opening-title").textContent = "Texto de introducción";
         $("step-mark").textContent = "02 / 02 · TEXTO DE INTRODUCCIÓN";
         $("opening-next").textContent = "Entrar a la casa ↗";
         $("opening-copy").innerHTML = '<p class="loading">Abriendo el texto de introducción…</p>';
@@ -378,8 +380,10 @@
         var hero = $("room-hero");
         if(room.image){
           hero.style.backgroundImage = 'url("'+rawPath(room.image)+'")';
+          $("room-image-note").classList.add("hidden");
         }else{
           hero.style.backgroundImage = "linear-gradient(135deg, #76664e 0%, #40392d 48%, #24231f 100%)";
+          $("room-image-note").classList.remove("hidden");
         }
         if(room.story){
           loadWord(room.story,$("story-copy"),"el relato de "+room.name.toLowerCase());
@@ -448,6 +452,7 @@
       document.querySelectorAll(".space-card").forEach(function(card){
         var room=rooms[card.dataset.room];
         if(room && room.image) card.style.setProperty("--card-bg",'url("'+rawPath(room.image)+'") center/cover no-repeat');
+        else if(room) card.querySelector(".card-number").textContent += " · FOTO PENDIENTE";
       });
     })();
   </script>
