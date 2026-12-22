@@ -325,7 +325,7 @@
             var cleanBox = document.createElement("div");
             cleanBox.innerHTML = rendered;
             var normalizeLine = function(value) {
-              return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[“”‘’]/g, '"').replace(/\\s+/g, " ").trim().toLowerCase();
+              return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[“”‘’]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
             };
             var removeLabels = ["[[HABITACION]]","[[PATIO]]","[[PASILLO]]","[[REGRESAR|COMENZAR]]"].map(normalizeLine);
             Array.from(cleanBox.querySelectorAll("p, li")).forEach(function(block) {
@@ -337,7 +337,7 @@
             var textNodes = [];
             while (walker.nextNode()) textNodes.push(walker.currentNode);
             textNodes.forEach(function(node) {
-              node.nodeValue = node.nodeValue.replace(/\\(?\\s*video\\s+de\\s+[“"'‘]?experiencias\\s+con\\s+la\\s+m[uú]sica[”"'’]?\\s*\\)?/gi, "");
+              node.nodeValue = node.nodeValue.replace(/\(?\s*video\s+de\s+[“"'‘]?experiencias\s+con\s+la\s+m[uú]sica[”"'’]?\s*\)?/gi, "");
             });
             target.innerHTML = cleanBox.innerHTML;
           } else {
