@@ -319,7 +319,30 @@
           if(!response.ok) throw new Error("No se pudo encontrar el documento ("+response.status+").");
           var buffer = await response.arrayBuffer();
           var result = await window.mammoth.convertToHtml({arrayBuffer:buffer});
-          target.innerHTML = result.value || "<p>Este documento no contiene texto visible.</p>";
+          var rendered = result.value || "<p>Este documento no contiene texto visible.</p>";
+          // Limpieza exclusiva del texto de la sala: retirar notas de video y enlaces internos de navegación.
+          if (path === "SALA/SALA, INTRODUCCIÓN.docx") {
+            var cleanBox = document.createElement("div");
+            cleanBox.innerHTML = rendered;
+            var normalizeLine = function(value) {
+              return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[“”‘’]/g, '"').replace(/\\s+/g, " ").trim().toLowerCase();
+            };
+            var removeLabels = ["[[HABITACION]]","[[PATIO]]","[[PASILLO]]","[[REGRESAR|COMENZAR]]"].map(normalizeLine);
+            Array.from(cleanBox.querySelectorAll("p, li")).forEach(function(block) {
+              if (removeLabels.indexOf(normalizeLine(block.textContent)) !== -1) {
+                block.remove();
+              }
+            });
+            var walker = document.createTreeWalker(cleanBox, NodeFilter.SHOW_TEXT);
+            var textNodes = [];
+            while (walker.nextNode()) textNodes.push(walker.currentNode);
+            textNodes.forEach(function(node) {
+              node.nodeValue = node.nodeValue.replace(/\\(?\\s*video\\s+de\\s+[“"'‘]?experiencias\\s+con\\s+la\\s+m[uú]sica[”"'’]?\\s*\\)?/gi, "");
+            });
+            target.innerHTML = cleanBox.innerHTML;
+          } else {
+            target.innerHTML = rendered;
+          }
         }catch(error){
           console.warn("No fue posible cargar el documento:",path,error);
           setDocError(target,path,label);
